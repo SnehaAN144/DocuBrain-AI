@@ -55,3 +55,98 @@ def process_pdfs(raw_dir: Path, processed_dir: Path) -> list[Path]:
         print(f"Saved text to: {output_path}")# Prints the location where the extracted text was saved
     
     return output_files# Returns the list of all extracted text file paths
+
+# Combine all extracted text files belonging to the same claim into one text file
+def combine_claim_texts(processed_dir: Path) -> list[Path]: 
+
+    # Defines the directory containing the extracted text files grouped by claim ID
+    extracted_text_dir = processed_dir / "extracted_text"
+
+    # Defines the directory where the combined claim text files will be stored
+    combined_output_dir = processed_dir / "combined_claims"
+
+    # Creates the combined output directory if it does not already exist
+    combined_output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Creates an empty list to store the paths of all combined claim text files
+    combined_files = []
+
+    # Checks if the extracted text directory does not exist
+    if not extracted_text_dir.exists():
+
+        # Prints a message showing that the extracted text directory was not found
+        print(f"No extracted text folder found in {extracted_text_dir}")
+
+        # Returns the empty list because there is no extracted text to combine
+        return combined_files
+    
+    # Finds all claim directories inside the extracted text directory and sorts them
+    claim_dirs = sorted(path for path in extracted_text_dir.iterdir() if path.is_dir())
+
+    # Checks if no claim directories were found
+    if not claim_dirs:
+
+        # Prints a message showing that no claim folders were found
+        print(f"No Claim folders found in {extracted_text_dir}")
+
+        # Returns the empty list because there are no claims to combine
+        return combined_files
+    
+    # Loops through each claim directory
+    for claim_dir in claim_dirs:
+
+        # Finds all text files belonging to the current claim and sorts them
+        text_files = sorted(claim_dir.glob("*.txt"))
+
+        # Skips the claim if it does not contain any text files
+        if not text_files:
+            continue
+
+        # Creates the output file path using the claim ID as the file name
+        output_path = combined_output_dir / f"{claim_dir.name}.txt"
+
+        # Checks if the combined claim text file already exists
+        if output_path.exists():
+
+            # Prints a message showing that the claim text was already combined
+            print(f"Skipping already combined claim text: {output_path}")
+
+            # Adds the existing output file path to the list
+            combined_files.append(output_path)
+
+            # Continues to the next claim
+            continue
+
+        # Creates the initial content of the combined file with the claim ID
+        combined_parts = [f"CLAIM ID: {claim_dir.name}"]
+
+        # Loops through each extracted text file belonging to the current claim
+        for text_file in text_files:
+
+            # Keeps the extracted text of each document separated from other documents
+            document_text = text_file.read_text(encoding="utf-8")
+
+            # Adds a document header and its extracted text to the combined content
+            combined_parts.append(
+                "\n".join(
+                    [
+                        "",                         # Adds an empty line before the document section
+                        "=" * 80,                    # Adds a separator line for readability
+                        f"DOCUMENT: {text_file.stem}", # Adds the document name as a header
+                        "=" * 80,                    # Adds another separator line
+                        document_text,               # Adds the extracted text of the document
+                    ]
+                )
+            )
+
+        # Combines all document sections and writes them into the claim text file
+        output_path.write_text("\n".join(combined_parts).strip(), encoding="utf-8")
+
+        # Adds the newly created combined file path to the list
+        combined_files.append(output_path)
+
+        # Prints a message showing that the combined claim text was created
+        print(f"Combined claim text created: {output_path}")
+
+    # Returns the list of all combined claim text file paths
+    return combined_files 
