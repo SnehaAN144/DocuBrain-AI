@@ -23,7 +23,7 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     return "\n".join(text_by_page).strip()#returns example: page1 text\npage2 text\npage3 text into one big string and strip() removes any leading or trailing whitespace characters from the final string
 
 # Process PDFs
-# data/processed/extracted_text/CLM2024001847/01_Claim_Form_CLM2024001847.txt
+# this function might give like thisdata/processed/extracted_text/CLM2024001847/01_Claim_Form_CLM2024001847.txt
 def process_pdfs(raw_dir: Path, processed_dir: Path) -> list[Path]:
     processed_dir.mkdir(parents=True, exist_ok=True)#process the directories if they don't exist
     text_output_dir = processed_dir / "extracted_text" # Creates a separate directory inside processed for storing extracted text files
