@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 import fitz
+import pymupdf
 
 # for extracting the claim id from the pdf file name
 def extract_claim_id(pdf_path: Path) -> str:
