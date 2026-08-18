@@ -41,3 +41,18 @@ def load_all_chunks(processed_dir: Path) -> list[dict]:
 
     print(f"Loaded {len(all_chunks)} valid chunks from {len(chunk_files)} file(s)")
     return all_chunks
+
+# Build Chunk Manifest
+def build_chunk_manifest(chunks: list[dict]) -> dict:
+    claim_ids = sorted({chunk["claim_id"] for chunk in chunks})
+    chunk_counts_by_claim = {}
+    for chunk in chunks:
+        claim_id = chunk["claim_id"]
+        chunk_counts_by_claim[claim_id] = chunk_counts_by_claim.get(claim_id, 0) + 1
+
+    return {
+        "total_chunks": len(chunks),
+        "total_claims": len(claim_ids),
+        "claim_ids": claim_ids,
+        "chunk_counts_by_claim": chunk_counts_by_claim
+    } 
