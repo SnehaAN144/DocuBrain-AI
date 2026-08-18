@@ -9,6 +9,7 @@ from src.rag.vector_store import build_vector_store, print_search_results, searc
 
 def main():
     """Run the document pipeline from raw PDFs to cleaned claim text"""
+    settings = load_settings()
     project_root = Path(__file__).resolve().parent
     raw_dir = project_root / "data" / "raw"
     processed_dir = project_root / "data" / "processed"
