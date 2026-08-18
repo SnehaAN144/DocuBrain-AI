@@ -122,3 +122,22 @@ def search_vector_store(
 
     return retrieved_chunks
     
+# Print search results
+def print_search_results(query: str, results: list[dict]) -> None:
+    if not results:
+        print("No search results found")
+        return
+    
+    print(f"Search query: {query}")
+
+    for index, result in enumerate(results, start=1):
+        metadata = result["metadata"]
+        preview = result["text"][:300].replace("\n", " ")
+
+        print(f"\nResult {index}")
+        print(f"Chunk ID: {result['chunk_id']}")
+        print(f"Claim ID: {metadata.get('claim_id')}")
+        print(f"Source file: {metadata.get('source_file')}")
+        print(f"Chunk index: {metadata.get('chunk_index')}")
+        print(f"Cosine distance: {result['distance']}")
+        print(f"Preview: {preview}...")
