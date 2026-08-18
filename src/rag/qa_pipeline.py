@@ -23,3 +23,11 @@ def load_rag_cache(output_dir: Path) -> dict:
         normalize_question(response["question"]): response 
         for response in saved_responses
     }
+# Get cached RAG Response
+def get_cached_rag_response(output_dir: Path, question: str) -> dict | None:
+    cache = load_rag_cache(output_dir)
+    cached_response = cache.get(normalize_question(question))
+
+    if cached_response:
+        print(f"Using cached RAG answer for question: {question}")
+    return cached_response
