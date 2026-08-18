@@ -1,6 +1,6 @@
 from pathlib import Path
 from src.ingestion.pdf_loader import combine_claim_texts, process_pdfs
-from src.preprocessing.text_chunker import chunk_cleaned_claims, validate_chunk_file
+from src.preprocessing.text_chunker import chunk_cleaned_claims,validate_chunk_files
 from src.preprocessing.text_cleaner import clean_combined_claims
 
 def main():
