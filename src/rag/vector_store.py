@@ -141,3 +141,8 @@ def print_search_results(query: str, results: list[dict]) -> None:
         print(f"Chunk index: {metadata.get('chunk_index')}")
         print(f"Cosine distance: {result['distance']}")
         print(f"Preview: {preview}...")
+
+
+
+
+
