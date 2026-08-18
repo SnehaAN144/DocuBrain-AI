@@ -32,4 +32,10 @@ def build_chunk_metadata(chunk: dict) -> dict:
         "text_length": chunk.get("text_length", len(chunk["text"]))
     }
 
+# Getting Existing Vector Ids
+def get_existing_vector_ids(collection, chunk_ids: list[str]) -> list[str]:
+    if not chunk_ids:
+        return set()
+    existing_items = collection.get(ids=chunk_ids, include=[])
+    return set(existing_items.get("ids", []))
 
