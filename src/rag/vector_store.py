@@ -23,4 +23,13 @@ def create_chroma_collection(processed_dir: Path):
         name=COLLECTION_NAME,
         metadata={"hnsw:space": "cosine"}
     )
+# Build chunk metadata
+def build_chunk_metadata(chunk: dict) -> dict:
+    return {
+        "claim_id": chunk["claim_id"],
+        "chunk_index": chunk["chunk_index"],
+        "source_file": chunk["source_file"],
+        "text_length": chunk.get("text_length", len(chunk["text"]))
+    }
+
 
