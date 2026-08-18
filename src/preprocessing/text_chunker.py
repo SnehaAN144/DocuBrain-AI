@@ -163,7 +163,7 @@ def validate_chunk_records(chunk_records: list[dict]) -> dict:
         "is_valid": missing_metadata_count == 0 and empty_text_count == 0,
     }
 
-# Validate chunk files
+# Validate chunk files FOR THE PROJECT 
 def validate_chunk_files(processed_dir: Path) -> list[Path]:
     """
     Create a validation report for each chunk JSON file.
