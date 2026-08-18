@@ -56,3 +56,19 @@ def build_chunk_manifest(chunks: list[dict]) -> dict:
         "claim_ids": claim_ids,
         "chunk_counts_by_claim": chunk_counts_by_claim
     } 
+
+    # Save the Chunk Manifest
+def save_chunk_manifest(processed_dir: Path, chunks: list[dict]) -> Path | None:
+    if not chunks:
+        print("No chunks available for manifest creation")
+        return None
+    
+    rag_inputs_dir = processed_dir / "rag_inputs"
+    rag_inputs_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = build_chunk_manifest(chunks)
+    output_path = rag_inputs_dir / "chunk_manifest.json"
+    output_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    print(f"Chunk manifest created: {output_path}")
+    return output_path
