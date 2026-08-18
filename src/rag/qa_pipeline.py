@@ -31,3 +31,20 @@ def get_cached_rag_response(output_dir: Path, question: str) -> dict | None:
     if cached_response:
         print(f"Using cached RAG answer for question: {question}")
     return cached_response
+# Build Source References
+def build_source_references(search_results: list[dict]) -> list[dict]:
+    sources = []
+
+    for index, result in enumerate(search_results, start=1):
+        metadata = result["metadata"]
+        sources.append(
+            {
+                "source_number": index,
+                "chunk_id": result["chunk_id"],
+                "claim_id": metadata.get("claim_id"),
+                "source_file": metadata.get("source_file"),
+                "chunk_index": metadata.get("chunk_index"),
+                "cosine_distance": result["distance"]
+            }
+        )
+    return sources
