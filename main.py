@@ -29,6 +29,10 @@ def main():
     chunk_files = chunk_cleaned_claims(processed_dir=processed_dir)
     print(f"Text chunking completed. Files created: {len(chunk_files)}")
 
+    # Step 5: Validate chunk quality before embeddings..
+    print("Validating text chunks...")
+    report_files = validate_chunk_files(processed_dir=processed_dir)
+    print(f"Chunk validation completed. Reports created: {len(report_files)}")
     
 
 if __name__ == "__main__":
