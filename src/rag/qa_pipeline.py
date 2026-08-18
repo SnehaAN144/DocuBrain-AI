@@ -48,3 +48,24 @@ def build_source_references(search_results: list[dict]) -> list[dict]:
             }
         )
     return sources
+
+# Build the context from results
+def build_context_from_results(search_results: list[dict]) -> str:
+    context_blocks = []
+
+    for index, result in enumerate(search_results, start=1):
+        metadata = result["metadata"]
+        context_blocks.append(
+            "\n".join(
+                [
+                    f"[Source {index}]",
+                    f"Claim ID: {metadata.get('claim_id')}",
+                    f"Source file: {metadata.get('source_file')}",
+                    f"Chunk index: {metadata.get('chunk_index')}",
+                    "Text:",
+                    result["text"],
+                ]
+            )
+        )
+
+    return "\n\n".join(context_blocks)
