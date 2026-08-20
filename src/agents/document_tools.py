@@ -241,3 +241,11 @@ def query_claim_dataset(settings: AppSettings, query_plan: dict) -> dict:
         "records": records,
     }
 
+def ask_claim_documents(settings: AppSettings, question: str) -> dict | None:
+    """
+    Ask a natural-language question against the claim documents.
+
+    This tool delegates to the RAG question-answering pipeline built in the
+    previous module.
+    """
+    return run_rag_question(settings=settings, question=question)
