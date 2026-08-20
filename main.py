@@ -107,6 +107,12 @@ def main():
         output_dir=output_dir,
         claim_records=claim_records
     )
+     # Step 13: Export validated claim records as in ML-Ready CSV Dataset
+    print("Exporting claim records to csv...")
+    claim_dataset_path = save_claim_records_csv(
+        output_dir=output_dir,
+        claim_records=claim_records
+    )
 
 if __name__ == "__main__":
     main()
