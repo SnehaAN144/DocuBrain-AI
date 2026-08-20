@@ -133,3 +133,21 @@ def save_claim_records(output_dir: Path, claim_records: list[ClaimRecord]) -> Pa
     output_path.write_text(json.dumps(records, indent=2), encoding="utf-8")
     print(f"Claim records saved to: {output_path}")
     return output_path
+
+# Save claim records as CSV
+def save_claim_records_csv(
+        output_dir: Path,
+        claim_records: list[ClaimRecord]
+) -> Path | None:
+    if not claim_records:
+        print("No claim records available to save for CSV export.")
+        return None
+    
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "claim_dataset.csv"
+    records = [record.model_dump() for record in claim_records]
+    dataframe = pd.DataFrame(records)
+    dataframe.to_csv(output_path, index=False)
+
+    print(f"Claim dataset CSV saved to: {output_path}")
+    return output_path
