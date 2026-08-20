@@ -8,6 +8,7 @@ from src.rag.chunk_loader import load_all_chunks, save_chunk_manifest
 from src.rag.vector_store import build_vector_store, print_search_results, search_vector_store
 from src.rag.qa_pipeline import print_rag_answer, run_rag_question, save_rag_responses
 from src.validation.claim_schema import save_claim_schema
+from src.validation.data_quality import save_data_quality_report, validate_claim_records
 from src.extraction.claim_extractor import (
     extract_claim_records,
     save_claim_records,
@@ -112,6 +113,13 @@ def main():
     claim_dataset_path = save_claim_records_csv(
         output_dir=output_dir,
         claim_records=claim_records
+    )
+     # Step 14: Validate extracted records before calling the CSV ML-Ready
+    print("Running data quality checks...")
+    data_quality_report = validate_claim_records(claim_records=claim_records)
+    data_quality_report_path = save_data_quality_report(
+        output_dir=output_dir,
+        report=data_quality_report
     )
 
 if __name__ == "__main__":
