@@ -97,5 +97,19 @@ def print_agent_response(agent_response: dict) -> None:
     print(f"Detected intent: {agent_response['intent']}")
     print(f"Tool used: {agent_response['tool_used']}")
     print(f"Result: {agent_response['result']}")
+# Save agent responses
+def save_agent_responses(
+        output_dir: Path,
+        agent_responses: list[dict]
+) -> Path | None:
+    if not agent_responses:
+        print("No agent responses available to save")
+        return None
+    
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "agent_responses.json"
+    output_path.write_text(json.dumps(agent_responses, indent=2), encoding="utf-8")
 
+    print(f"Agent responses saved to: {output_path}")
+    return output_path
 
