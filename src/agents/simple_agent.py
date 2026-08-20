@@ -11,10 +11,12 @@ from src.agents.document_tools import (
 )
 
 from src.config.settings import AppSettings
+
 # Extract claim id
 def extract_claim_id(user_request: str) -> str | None:
     match = re.search(r"CLM\d+", user_request, re.IGNORECASE)
     return match.group(0).upper() if match else None
+
 # Detect agent intent. We are detecting which tool should handle which request
 def detect_agent_intent(user_request: str) -> str:
     normalized_request = user_request.lower()
@@ -38,6 +40,7 @@ def detect_agent_intent(user_request: str) -> str:
         return "claim_record_by_id"
     
     return "document_question"
+
 # Run document agent
 def run_document_agent(settings: AppSettings, user_request: str) -> dict:
     intent = detect_agent_intent(user_request)
@@ -91,12 +94,14 @@ def run_document_agent(settings: AppSettings, user_request: str) -> dict:
         "tool_used": tool_name,
         "result": result,
     }
+
 # Print agent response
 def print_agent_response(agent_response: dict) -> None:
     print(f"\nAgent Request: {agent_response['user_request']}")
     print(f"Detected intent: {agent_response['intent']}")
     print(f"Tool used: {agent_response['tool_used']}")
     print(f"Result: {agent_response['result']}")
+
 # Save agent responses
 def save_agent_responses(
         output_dir: Path,
@@ -112,4 +117,3 @@ def save_agent_responses(
 
     print(f"Agent responses saved to: {output_path}")
     return output_path
-
