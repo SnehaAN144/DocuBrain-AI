@@ -26,3 +26,63 @@ def load_existing_claim_records(output_dir: Path) -> dict[str, ClaimRecord]:
             cache[claim_record.claim_id] = claim_record
 
     return cache
+
+   # Prompt Enginnering. Build prompt message for structured claim extraction.
+def build_extraction_prompt(claim_text: str) -> list[tuple[str, str]]:
+    system_message = (
+        "You extract structured claim data from document text. Return only a "
+        "valid JSON object. Do not include markdown, explanations, or extra "
+        "text. If a field is missing, use null."
+    )
+    user_message = f"""
+Extract the following fields from the claim document text:
+- claim_id
+- policy_number
+- patient_name
+- hospital_name
+- diagnosis
+- admission_date
+- discharge_date
+- claim_type
+- total_claim_amount
+- approved_amount
+- claim_status
+
+For amount fields, return numbers only. For example, Rs. 187,500/- should be
+187500.
+
+Claim document text:
+{claim_text}
+""".strip()
+
+    return [
+        ("system", system_message),
+        ("user", user_message),
+    ]
+
+# Parse the model response as JSON
+def parse_json_response(response_text: str) -> dict:
+    return json.loads(response_text)
+
+# Extract one validated ClaimRecord from cleaned claim text
+
+def extract_claim_record_from_text(
+        settings: AppSettings,
+        claim_text: str
+) -> ClaimRecord | None:
+    if not validate_openai_settings(settings):
+        print("OPENAI_API_KEY is not set. Skipping structured extraction." )
+        return None
+    
+    from langchain_openai import ChatOpenAI
+
+    chat_model = ChatOpenAI(
+        model = settings.chat_model,
+        api_key= settings.openai_api_key,
+        temperature=0
+    )
+    response = chat_model.invoke(build_extraction_prompt(claim_text))
+    extracted_data = parse_json_response(response.content)
+
+    return ClaimRecord.model_validate(extracted_data)
+
