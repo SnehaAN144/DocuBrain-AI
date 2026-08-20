@@ -99,3 +99,20 @@ def get_claim_record_by_id(settings: AppSettings, claim_id: str) -> dict:
         return {"error": f"No claim record found for claim_id={claim_id}"}
 
     return normalize_claim_record(filtered.iloc[0].to_dict())
+
+    # Get Claim Record by Patient
+def get_claim_record_by_patient(settings: AppSettings, patient_name: str) -> list[dict]:
+    dataframe = load_claim_dataset(settings=settings)
+    if dataframe is None:
+        return[{"error": "claim_dataset.csv was not found"}]
+    
+    filtered = dataframe[
+            dataframe["patient_name"].str.contains(patient_name, case=False, na=False)
+        ]
+    if filtered.empty:
+        return {"error": f"No claim record found for patient_name={patient_name}"}
+    
+    return [
+        normalize_claim_record(record)
+        for record in filtered.to_dict(orient="records")
+    ]
