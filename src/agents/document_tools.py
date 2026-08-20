@@ -13,3 +13,9 @@ def normalize_record_value(value):
     if pd.isna(value):
         return None
     return value
+# Normalize one CSV claim record before returning it from an agent tool
+def normalize_claim_record(record: dict) -> dict:
+    return {
+        column_name: normalize_record_value(value)
+        for column_name, value in record.items()
+    }
