@@ -23,3 +23,16 @@ class ClaimRecord(BaseModel):
         default=None,
         description="Claim status such as approved, rejected, or pending",
     )
+
+# Get Claim Schema. It will return JSON schema for the claim record model
+def get_claim_schema() -> dict:
+    return ClaimRecord.model_json_schema()
+
+# Save the claim extraction as JSON file
+def save_claim_schema(output_dir: Path) -> Path:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "claim_schema.json"
+    output_path.write_text(json.dumps(get_claim_schema(), indent=2), encoding="utf-8")
+    
+    print(f"Claim schema saved to: {output_path}")
+    return output_path
