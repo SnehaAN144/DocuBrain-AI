@@ -39,3 +39,11 @@ def summarize_pipeline_outputs(settings: AppSettings) -> dict:
         return{"error": "processing_summary.json was not found"}
     
     return load_json_file(summary_path)
+# Get data quality report status
+def get_data_quality_status(settings: AppSettings) -> dict:
+    report_path = settings.output_data_dir / "data_quality_report.json"
+
+    if not report_path.exists():
+        return{"error": "data_quality_report.json was not found"}
+    
+    return load_json_file(report_path)
