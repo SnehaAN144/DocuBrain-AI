@@ -69,3 +69,19 @@ def build_context_from_results(search_results: list[dict]) -> str:
         )
 
     return "\n\n".join(context_blocks)
+
+# Check whether context is relevant 
+def has_relevant_context(search_results: list[dict], max_distance: float) -> bool:
+    if not search_results:
+        return False
+    
+    best_distance = search_results[0]["distance"]
+    return best_distance <= max_distance
+
+# Building no context response
+def build_no_context_response(question: str, search_results: list[dict]) -> dict:
+    return {
+        "question": question,
+        "answer": "No relevant document context was found for this question",
+        "sources": build_source_references(search_results)
+    }
