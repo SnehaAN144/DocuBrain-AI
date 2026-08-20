@@ -38,3 +38,57 @@ def detect_agent_intent(user_request: str) -> str:
         return "claim_record_by_id"
     
     return "document_question"
+# Run document agent
+def run_document_agent(settings: AppSettings, user_request: str) -> dict:
+    intent = detect_agent_intent(user_request)
+
+    if intent == "data_quality":
+        result = get_data_quality_status(settings=settings)
+        tool_name = "get_data_quality_status"
+
+    elif intent == "pipeline_summary":
+        result = summarize_pipeline_outputs(settings=settings)
+        tool_name = "summarize_pipeline_outputs"
+    
+    elif intent == "filter_rejected":
+        result = filter_claim_by_status(settings=settings, status="Rejected")
+        tool_name = "filter_claims_by_status"
+
+    elif intent == "filter_pending":
+        result = filter_claim_by_status(settings=settings, status="Pending")
+        tool_name = "filter_claims_by_status"
+
+    elif intent == "filter_settled":
+        result = filter_claim_by_status(settings=settings, status="Settled")
+        tool_name = "filter_claims_by_status"
+    
+    elif intent == "claim_record_by_id":
+        claim_id = extract_claim_id(user_request)
+
+        if claim_id:
+            result = get_claim_record_by_id(
+                settings=settings,
+                claim_id=claim_id
+            )
+            tool_name = "get_claim_record_by_id"
+        else:
+            result = ask_claim_documents(
+                settings=settings,
+                question=user_request
+            )
+            tool_name = "ask_claim_documents"
+
+    else:
+        result = ask_claim_documents(
+            settings=settings,
+            question=user_request
+        )
+        tool_name = "ask_claim_documents"
+
+    return {
+        "user_request": user_request,
+        "intent": intent,
+        "tool_used": tool_name,
+        "result": result,
+    }
+
