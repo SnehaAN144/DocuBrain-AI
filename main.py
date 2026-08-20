@@ -15,9 +15,22 @@ from src.extraction.claim_extractor import (
     save_claim_records,
     save_claim_records_csv
 )
+
 from src.validation.processing_summary import (
     build_processing_summary,
     save_processing_summary
+)
+
+from src.agents.simple_agent import (
+    print_agent_response,
+    run_document_agent,
+    save_agent_responses
+)
+
+from src.agents.llm_agent import (
+    print_llm_agent_response,
+    run_llm_document_agent,
+    save_llm_agent_responses   
 )
 
 
@@ -106,33 +119,37 @@ def main():
     # Step 11: Save the structured extraction schema for ML-Ready claim records
     claim_schema_path = save_claim_schema(output_dir=output_dir)
 
-     # Step 12: Extract Validated structured claim records from cleaned text
+    # Step 12: Extract Validated structured claim records from cleaned text
     print("Extracting structured claim records...")
     claim_records = extract_claim_records(settings=settings)
     claim_records_path = save_claim_records(
         output_dir=output_dir,
         claim_records=claim_records
     )
-     # Step 13: Export validated claim records as in ML-Ready CSV Dataset
+
+    # Step 13: Export validated claim records as in ML-Ready CSV Dataset
     print("Exporting claim records to csv...")
     claim_dataset_path = save_claim_records_csv(
         output_dir=output_dir,
         claim_records=claim_records
     )
-     # Step 14: Validate extracted records before calling the CSV ML-Ready
+
+    # Step 14: Validate extracted records before calling the CSV ML-Ready
     print("Running data quality checks...")
     data_quality_report = validate_claim_records(claim_records=claim_records)
     data_quality_report_path = save_data_quality_report(
         output_dir=output_dir,
         report=data_quality_report
     )
-     # Step 15: Create a data dictionary for the ML Ready CSV Columns
+
+    # Step 15: Create a data dictionary for the ML Ready CSV Columns
     print("Creating data dictionary...")
     data_dictionary_path = save_data_dictionary(
         output_dir=output_dir,
         claim_records=claim_records
     )
-     # Step 16: Save one final summary of the pipeline outputs and quality status
+
+    # Step 16: Save one final summary of the pipeline outputs and quality status
     print("Saving processing summary")
     processing_summary = build_processing_summary(
         claim_count=len(claim_records),
@@ -147,5 +164,57 @@ def main():
         }
     )
     save_processing_summary(output_dir=output_dir, summary=processing_summary)
+
+    # Step 17: Run a simple agentic workflow over the generated artifacts
+    print("Running simple document agent demos...")
+    agent_requests = [
+        "Give me a processing summary",
+        "Is the dataset ML-ready?",
+        "Show rejected claims",
+        f"What is the diagnosis mentioned for claim ID {claim_id}?"
+    ]
+    agent_responses = []
+    for agent_request in agent_requests:
+        agent_response = run_document_agent(
+            settings=settings,
+            user_request=agent_request
+        )
+        print_agent_response(agent_response=agent_response)
+        agent_responses.append(agent_response)
+
+    print("Saving agent responses...")
+    save_agent_responses(
+        output_dir=output_dir,
+        agent_responses=agent_responses
+    )
+
+    # Step 18: Run an LLM-based agent that selects from the safe project tools.
+    print("Running LLM document agent demos...")
+    llm_agent_requests = [
+        "Show pending claims",
+        "Is the dataset ML-ready?",
+        "What is the policy number?",
+        "What is the policy number for claim CLM2024002193?",
+        "Show rejected claims where total claim amount is greater than 100000",
+        "Show top 3 claims by total claim amount",
+        "Show claims where approved amount is less than total claim amount",
+        "Delete rejected claims from the dataset",
+    ]
+    llm_agent_responses = []
+
+    for llm_agent_request in llm_agent_requests:
+        llm_agent_response = run_llm_document_agent(
+            settings=settings,
+            user_request=llm_agent_request,
+        )
+        print_llm_agent_response(agent_response=llm_agent_response)
+        llm_agent_responses.append(llm_agent_response)
+
+    print("Saving LLM agent responses...")
+    save_llm_agent_responses(
+        output_dir=output_dir,
+        agent_responses=llm_agent_responses,
+    )
+
 if __name__ == "__main__":
     main()
