@@ -47,3 +47,18 @@ def get_data_quality_status(settings: AppSettings) -> dict:
         return{"error": "data_quality_report.json was not found"}
     
     return load_json_file(report_path)
+# Filter claim by status
+def filter_claim_by_status(settings: AppSettings, status: str) -> list[dict]:
+    dataframe = load_claim_dataset(settings=settings)
+
+    if dataframe is None:
+        return [{"error": "claim_dataset.csv was not found"}]
+    
+    filtered = dataframe[
+        dataframe["claim_status"].astype(str).str.lower() == status.lower()
+    ]
+
+    return [
+        normalize_claim_record(record)
+        for record in filtered.to_dict(orient="records")
+    ]
