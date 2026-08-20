@@ -9,6 +9,7 @@ from src.rag.vector_store import build_vector_store, print_search_results, searc
 from src.rag.qa_pipeline import print_rag_answer, run_rag_question, save_rag_responses
 from src.validation.claim_schema import save_claim_schema
 from src.validation.data_quality import save_data_quality_report, validate_claim_records
+from src.validation.data_dictionary import save_data_dictionary
 from src.extraction.claim_extractor import (
     extract_claim_records,
     save_claim_records,
@@ -121,6 +122,11 @@ def main():
         output_dir=output_dir,
         report=data_quality_report
     )
-
+     # Step 15: Create a data dictionary for the ML Ready CSV Columns
+    print("Creating data dictionary...")
+    data_dictionary_path = save_data_dictionary(
+        output_dir=output_dir,
+        claim_records=claim_records
+    )
 if __name__ == "__main__":
     main()
