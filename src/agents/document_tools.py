@@ -116,3 +116,128 @@ def get_claim_record_by_patient(settings: AppSettings, patient_name: str) -> lis
         normalize_claim_record(record)
         for record in filtered.to_dict(orient="records")
     ]
+def normalize_query_operator(operator: str) -> str:
+    operator_map = {
+        "=": "equals",
+        "==": "equals",
+        "eq": "equals",
+        "equals": "equals",
+        "not_equals": "not_equals",
+        "!=": "not_equals",
+        ">": "greater_than",
+        "gt": "greater_than",
+        "greater_than": "greater_than",
+        "<": "less_than",
+        "lt": "less_than",
+        "less_than": "less_than",
+        ">=": "greater_than_or_equal",
+        "gte": "greater_than_or_equal",
+        "greater_than_or_equal": "greater_than_or_equal",
+        "<=": "less_than_or_equal",
+        "lte": "less_than_or_equal",
+        "less_than_or_equal": "less_than_or_equal",
+        "contains": "contains",
+    }
+    return operator_map.get(operator, "equals")
+# Apply one validated filter rule to the claims dataframe
+def apply_query_filter(dataframe: pd.DataFrame, filter_rule: dict) -> pd.DataFrame:
+    column = filter_rule["column"]
+    operator = normalize_query_operator(filter_rule.get("operator", "equals"))
+    value = filter_rule.get("value")
+    value_column = filter_rule.get("value_column")
+
+    if column not in dataframe.columns:
+        return dataframe
+
+    series = dataframe[column]
+    comparison_value = dataframe[value_column] if value_column in dataframe.columns else value
+
+    if operator == "contains":
+        return dataframe[
+            series.astype(str).str.contains(str(comparison_value), case=False, na=False)
+        ]
+
+    if pd.api.types.is_numeric_dtype(series):
+        numeric_value = pd.to_numeric(comparison_value, errors="coerce")
+
+        if operator == "greater_than":
+            return dataframe[series > numeric_value]
+        if operator == "less_than":
+            return dataframe[series < numeric_value]
+        if operator == "greater_than_or_equal":
+            return dataframe[series >= numeric_value]
+        if operator == "less_than_or_equal":
+            return dataframe[series <= numeric_value]
+        if operator == "not_equals":
+            return dataframe[series != numeric_value]
+
+        return dataframe[series == numeric_value]
+
+    normalized_series = series.astype(str).str.lower()
+    normalized_value = comparison_value.astype(str).str.lower() if value_column in dataframe.columns else str(comparison_value).lower()
+    if operator == "not_equals":
+        return dataframe[normalized_series != normalized_value]
+
+    return dataframe[normalized_series == normalized_value]
+
+def query_claim_dataset(settings: AppSettings, query_plan: dict) -> dict:
+    """
+    Execute a validated dynamic query plan against the ML-ready claims CSV.
+
+    This is the smarter structured-data tool: instead of one hardcoded function
+    per question, the LLM creates a query plan and Python safely applies it.
+    """
+    dataframe = load_claim_dataset(settings=settings)
+
+    if dataframe is None:
+        return {"error": "claim_dataset.csv was not found"}
+
+    available_columns = list(dataframe.columns)
+    guarded_query_plan = query_plan.copy()
+    selected_columns = guarded_query_plan.get("select") or available_columns
+    selected_columns = [
+        column for column in selected_columns if column in available_columns
+    ]
+
+    if not selected_columns:
+        selected_columns = available_columns
+
+    filtered_dataframe = dataframe.copy()
+
+    for filter_rule in guarded_query_plan.get("filters", []):
+        if isinstance(filter_rule, dict):
+            filtered_dataframe = apply_query_filter(
+                dataframe=filtered_dataframe,
+                filter_rule=filter_rule,
+            )
+
+    sort_by = guarded_query_plan.get("sort_by")
+
+    if sort_by in available_columns:
+        sort_order = str(guarded_query_plan.get("sort_order", "asc")).lower()
+        filtered_dataframe = filtered_dataframe.sort_values(
+            by=sort_by,
+            ascending=sort_order != "desc",
+        )
+
+    limit = guarded_query_plan.get("limit")
+
+    if not isinstance(limit, int) or limit < 1:
+        limit = DEFAULT_QUERY_LIMIT
+
+    limit = min(limit, MAX_QUERY_LIMIT)
+    guarded_query_plan["limit"] = limit
+    filtered_dataframe = filtered_dataframe.head(limit)
+
+    records = [
+        normalize_claim_record(record)
+        for record in filtered_dataframe[selected_columns].to_dict(orient="records")
+    ]
+
+    return {
+        "query_plan": guarded_query_plan,
+        "row_count": len(records),
+        "max_query_limit": MAX_QUERY_LIMIT,
+        "records": records,
+    }
+
