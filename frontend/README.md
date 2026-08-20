@@ -1,16 +1,37 @@
-# React + Vite
+# DocuBrain-AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This React app is a provided UI for the FastAPI backend.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the backend first from the project root:
 
-## React Compiler
+```powershell
+python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8001
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Then run the frontend:
 
-## Expanding the ESLint configuration
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Open:
+
+```text
+http://127.0.0.1:5173
+```
+
+## Screens
+
+The UI includes:
+
+```text
+Pipeline status
+Claims table
+RAG question answering
+LLM agent queries
+Agent audit trail
+```
