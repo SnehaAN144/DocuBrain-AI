@@ -91,4 +91,11 @@ def run_document_agent(settings: AppSettings, user_request: str) -> dict:
         "tool_used": tool_name,
         "result": result,
     }
+# Print agent response
+def print_agent_response(agent_response: dict) -> None:
+    print(f"\nAgent Request: {agent_response['user_request']}")
+    print(f"Detected intent: {agent_response['intent']}")
+    print(f"Tool used: {agent_response['tool_used']}")
+    print(f"Result: {agent_response['result']}")
+
 
