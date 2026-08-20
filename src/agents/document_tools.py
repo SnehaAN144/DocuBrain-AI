@@ -62,3 +62,25 @@ def filter_claim_by_status(settings: AppSettings, status: str) -> list[dict]:
         normalize_claim_record(record)
         for record in filtered.to_dict(orient="records")
     ]
+# Get Claim Fields
+def get_claim_fields(settings: AppSettings, fields: list[str]) -> list[dict]:
+    dataframe = load_claim_dataset(settings=settings)
+
+    if dataframe is None:
+        return[{"error": "claim_dataset.csv was not found"}]
+    
+    available_fields = set(dataframe.columns)
+    selected_fields = [field for field in fields if field in available_fields]
+
+    if not selected_fields:
+        return [
+            {
+                "error": "No requested fields were found in claim_dataset.csv",
+                "available_fields": list(dataframe.columns)
+            }
+        ]
+    
+    return [
+        normalize_claim_record(record)
+        for record in dataframe[selected_fields].to_dict(orient="records")
+    ]
