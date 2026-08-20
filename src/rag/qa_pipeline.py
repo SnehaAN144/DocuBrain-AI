@@ -99,3 +99,32 @@ def build_rag_prompt(question: str, context: str) -> list[tuple[str, str]]:
         ("system", system_message),
         ("user", user_message)
     ]
+# Answer question with context
+def answer_question_with_context(
+        settings: AppSettings,
+        question: str,
+        search_results: list[dict]) -> dict| None:
+    
+    if not search_results:
+        print("No retrieved chunks available for RAG answer generation.")
+        return None
+    
+    if not validate_openai_settings(settings):
+        print("OPENAI_API_KEY is not set. Skipping RAG answer generation.")
+        return None
+    
+    from langchain_openai import ChatOpenAI
+    context = build_context_from_results(search_results)
+    messages = build_rag_prompt(question=question, context=context)
+    chat_model = ChatOpenAI(
+        model=settings.chat_model,
+        api_key=settings.openai_api_key,
+        temperature=0
+    )
+    response = chat_model.invoke(messages)
+
+    return {
+        "question": question,
+        "answer": response.content,
+        "sources": build_source_references(search_results)
+    }
