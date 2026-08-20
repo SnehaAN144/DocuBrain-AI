@@ -68,3 +68,10 @@ def validate_claim_records(claim_records: list[ClaimRecord]) -> dict:
         "issues": record_issues,
         "is_ml_ready": invalid_records == 0 and total_records > 0
     }
+# Save date quality report
+def save_data_quality_report(output_dir:Path, report: dict) -> Path:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    outpath_path = output_dir / "data_quality_report.json"
+    outpath_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(f"Data quality report saved to: {outpath_path}")
+    return outpath_path
