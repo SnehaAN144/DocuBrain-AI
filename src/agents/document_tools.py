@@ -84,3 +84,18 @@ def get_claim_fields(settings: AppSettings, fields: list[str]) -> list[dict]:
         normalize_claim_record(record)
         for record in dataframe[selected_fields].to_dict(orient="records")
     ]
+
+# Get Claim Record by Id
+def get_claim_record_by_id(settings: AppSettings, claim_id: str) -> dict:
+    dataframe = load_claim_dataset(settings=settings)
+    if dataframe is None:
+        return[{"error": "claim_dataset.csv was not found"}]
+    
+    filtered = dataframe[
+        dataframe["claim_id"].str.lower() == claim_id.lower()
+    ]
+
+    if filtered.empty:
+        return {"error": f"No claim record found for claim_id={claim_id}"}
+
+    return normalize_claim_record(filtered.iloc[0].to_dict())
