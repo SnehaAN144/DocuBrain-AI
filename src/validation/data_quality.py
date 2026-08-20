@@ -36,3 +36,35 @@ def validate_claim_record(record: ClaimRecord) -> list[str]:
         issues.append("approved_amount cannot be greater than total_claim_amount")
 
     return issues
+
+# Validate all extracted claim records and build a summary report
+def validate_claim_records(claim_records: list[ClaimRecord]) -> dict:
+    seen_claim_ids = set()
+    record_issues = []
+
+    for index, record in enumerate(claim_records, start = 1):
+        issues = validate_claim_record(record)
+
+        if record.claim_id:
+            if record.claim_id in seen_claim_ids:
+                issues.append("Duplicate claim_id found: {record.claim_id}")
+            seen_claim_ids.add(record.claim_id)
+
+        if issues:
+            record_issues.append(
+                {
+                    "row_number": index,
+                    "claim_id": record.claim_id,
+                    "issues": issues 
+                }
+            )
+    invalid_records = len(record_issues)
+    total_records = len(claim_records)
+
+    return {
+        "total_records": total_records,
+        "valid_records": total_records - invalid_records,
+        "invalid_records": invalid_records,
+        "issues": record_issues,
+        "is_ml_ready": invalid_records == 0 and total_records > 0
+    }
