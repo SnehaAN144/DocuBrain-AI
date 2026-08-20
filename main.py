@@ -15,6 +15,10 @@ from src.extraction.claim_extractor import (
     save_claim_records,
     save_claim_records_csv
 )
+from src.validation.processing_summary import (
+    build_processing_summary,
+    save_processing_summary
+)
 
 
 def main():
@@ -128,5 +132,20 @@ def main():
         output_dir=output_dir,
         claim_records=claim_records
     )
+     # Step 16: Save one final summary of the pipeline outputs and quality status
+    print("Saving processing summary")
+    processing_summary = build_processing_summary(
+        claim_count=len(claim_records),
+        data_quality_report=data_quality_report,
+        output_files={
+            "rag_answers": rag_answers_path,
+            "claim_schema": claim_schema_path,
+            "claim_records": claim_records_path,
+            "claims_dataset": claim_dataset_path,
+            "data_quality_report": data_quality_report_path,
+            "data_dictionary": data_dictionary_path
+        }
+    )
+    save_processing_summary(output_dir=output_dir, summary=processing_summary)
 if __name__ == "__main__":
     main()
