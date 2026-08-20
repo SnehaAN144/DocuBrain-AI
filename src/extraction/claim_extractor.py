@@ -86,3 +86,37 @@ def extract_claim_record_from_text(
 
     return ClaimRecord.model_validate(extracted_data)
 
+# Extract structured records from all cleaned text files
+def extract_claim_records(settings: AppSettings) -> list[ClaimRecord]:
+    cleaned_claims_dir = settings.processed_data_dir / "cleaned_claims"
+    existing_records = load_existing_claim_records(settings.output_data_dir)
+    claim_records = []
+
+    if not cleaned_claims_dir.exists():
+        print(f"No Cleaned Claims folder found in {cleaned_claims_dir}")
+        return claim_records
+    
+    cleaned_files = sorted(cleaned_claims_dir.glob("*.txt"))
+
+    if not cleaned_files:
+        print(f"No Cleaned claim files foind in {cleaned_claims_dir}")
+        return claim_records
+    
+    for cleaned_file in cleaned_files:
+        claim_id = cleaned_file.stem
+
+        if claim_id in existing_records:
+            print(f"Using cached structured record for: {claim_id}")
+            claim_records.append(existing_records[claim_id])
+            continue
+
+        claim_text = cleaned_file.read_text(encoding="utf-8")
+        claim_record = extract_claim_record_from_text(
+            settings=settings,
+            claim_text=claim_text)
+        
+        if claim_record:
+            claim_records.append(claim_record)
+            print(f"Extracted structured record for: {cleaned_file.stem}")
+
+    return claim_records
