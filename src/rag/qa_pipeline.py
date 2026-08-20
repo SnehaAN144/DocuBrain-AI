@@ -85,3 +85,17 @@ def build_no_context_response(question: str, search_results: list[dict]) -> dict
         "answer": "No relevant document context was found for this question",
         "sources": build_source_references(search_results)
     }
+# Build RAG prompt for grounded Q&A
+def build_rag_prompt(question: str, context: str) -> list[tuple[str, str]]:
+    system_message = (
+        "You are a document intelligence assistant. Answer the user's question "
+        "using only the provided document context. If the answer is not present "
+        "in the context, say that the document context does not contain enough "
+        "information. Keep the answer concise and mention source numbers used."
+    )
+    user_message = f"Question: {question}\n\nDocument context:\n{context}"
+
+    return [
+        ("system", system_message),
+        ("user", user_message)
+    ]
