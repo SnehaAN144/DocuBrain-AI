@@ -120,3 +120,16 @@ def extract_claim_records(settings: AppSettings) -> list[ClaimRecord]:
             print(f"Extracted structured record for: {cleaned_file.stem}")
 
     return claim_records
+
+# Save extracted claim records into JSON
+def save_claim_records(output_dir: Path, claim_records: list[ClaimRecord]) -> Path | None:
+    if not claim_records:
+        print("No claim records available to save.")
+        return None
+    
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = get_claim_records_path(output_dir)
+    records = [record.model_dump() for record in claim_records]
+    output_path.write_text(json.dumps(records, indent=2), encoding="utf-8")
+    print(f"Claim records saved to: {output_path}")
+    return output_path
