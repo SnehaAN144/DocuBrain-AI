@@ -11,3 +11,7 @@ from src.agents.document_tools import (
 )
 
 from src.config.settings import AppSettings
+# Extract claim id
+def extract_claim_id(user_request: str) -> str | None:
+    match = re.search(r"CLM\d+", user_request, re.IGNORECASE)
+    return match.group(0).upper() if match else None
