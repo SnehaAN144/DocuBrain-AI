@@ -22,3 +22,12 @@ def normalize_claim_record(record: dict) -> dict:
 # Load JSON File
 def load_json_file(file_path: Path) -> dict | list:
     return json.loads(file_path.read_text(encoding="utf-8"))
+
+# Load claim dataset
+def load_claim_dataset(settings: AppSettings) -> pd.DataFrame | None:
+    dataset_path = settings.output_data_dir / "claim_dataset.csv"
+
+    if not dataset_path.exists():
+        return None
+    
+    return pd.read_csv(dataset_path)
