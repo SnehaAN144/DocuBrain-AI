@@ -189,3 +189,21 @@ def print_rag_answer(rag_response: dict | None) -> None:
             f"(chunk={source['chunk_index']}), "
             f"(distance={source['cosine_distance']})"
         )
+# Save RAG Response
+def save_rag_responses(output_dir: Path, rag_responses: list[dict]) -> Path | None:
+    if not rag_responses:
+        print("No RAG responses available to save.")
+        return None
+    
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = get_rag_cache_path(output_dir)
+    response_cache = load_rag_cache(output_dir)
+
+    for response in rag_responses:
+        response_cache[normalize_question(response['question'])] = response
+
+    merged_responses = list(response_cache.values())
+    output_path.write_text(json.dumps(merged_responses, indent=2), encoding="utf-8")
+
+    print(f"RAG answers saved to: {output_path}")
+    return output_path
