@@ -31,3 +31,11 @@ def load_claim_dataset(settings: AppSettings) -> pd.DataFrame | None:
         return None
     
     return pd.read_csv(dataset_path)
+# Summarize Pipeline Outputs
+def summarize_pipeline_outputs(settings: AppSettings) -> dict:
+    summary_path = settings.output_data_dir / "processing_summary.json"
+    
+    if not summary_path.exists():
+        return{"error": "processing_summary.json was not found"}
+    
+    return load_json_file(summary_path)
