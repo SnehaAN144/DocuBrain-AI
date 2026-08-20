@@ -170,3 +170,22 @@ def run_rag_question(
         question=question,
         search_results=search_results
     )
+# Print RAG answers
+def print_rag_answer(rag_response: dict | None) -> None:
+    if not rag_response:
+        print("RAG answer was not generated.")
+        return
+    
+    print(f"\nRAG question: {rag_response['question']}")
+    print("RAG answer:")
+    print(rag_response["answer"])
+    print("\nSources:")
+    for source in rag_response["sources"]:
+        print(
+            " - "
+            f"Source {source['source_number']}: "
+            f"{source['chunk_id']} "
+            f"(claim={source['claim_id']}), "
+            f"(chunk={source['chunk_index']}), "
+            f"(distance={source['cosine_distance']})"
+        )
