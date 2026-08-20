@@ -128,3 +128,45 @@ def answer_question_with_context(
         "answer": response.content,
         "sources": build_source_references(search_results)
     }
+
+# Run the full flow for one RAG question
+def run_rag_question(
+        settings: AppSettings,
+        question: str,
+        top_k: int = 3,
+        use_cache: bool = True,
+        claim_id: str | None = None
+) -> dict | None:
+    if use_cache:
+        cached_response = get_cached_rag_response(
+            output_dir=settings.output_data_dir,
+            question=question
+        )
+
+        if cached_response:
+            return cached_response
+        
+    search_results = search_vector_store(
+        settings=settings,
+        query=question,
+        top_k=top_k,
+        claim_id=claim_id
+    )
+
+    if not has_relevant_context(
+        search_results=search_results,
+        max_distance=settings.retrieval_distance_threshold
+    ):
+        print("Skipping LLM call because retrieved context is above the "
+              f"distance threshold: {settings.retrieval_distance_threshold}"
+              )
+        return build_no_context_response(
+            question=question,
+            search_results=search_results
+        )
+    
+    return answer_question_with_context(
+        settings=settings,
+        question=question,
+        search_results=search_results
+    )
