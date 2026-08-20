@@ -19,3 +19,6 @@ def normalize_claim_record(record: dict) -> dict:
         column_name: normalize_record_value(value)
         for column_name, value in record.items()
     }
+# Load JSON File
+def load_json_file(file_path: Path) -> dict | list:
+    return json.loads(file_path.read_text(encoding="utf-8"))
