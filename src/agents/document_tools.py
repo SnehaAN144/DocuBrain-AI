@@ -89,7 +89,7 @@ def get_claim_fields(settings: AppSettings, fields: list[str]) -> list[dict]:
 def get_claim_record_by_id(settings: AppSettings, claim_id: str) -> dict:
     dataframe = load_claim_dataset(settings=settings)
     if dataframe is None:
-        return[{"error": "claim_dataset.csv was not found"}]
+        return {"error": "claim_dataset.csv was not found"}
     
     filtered = dataframe[
         dataframe["claim_id"].str.lower() == claim_id.lower()
