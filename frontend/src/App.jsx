@@ -55,7 +55,9 @@ async function requestJson(apiBaseUrl, path, options = {}) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.detail || "API request failed");
+    const error = new Error(data.detail || "API request failed");
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -207,10 +209,17 @@ export default function App() {
     setError("");
 
     try {
+      const claimsRequest = requestJson(apiBaseUrl, "/claims").catch((err) => {
+        if (err.status === 404 && err.message === "claim_dataset.csv was not found") {
+          return { records: [] };
+        }
+
+        throw err;
+      });
       const [healthData, statusData, claimsData, auditData] = await Promise.all([
         requestJson(apiBaseUrl, "/health"),
         requestJson(apiBaseUrl, "/pipeline/status"),
-        requestJson(apiBaseUrl, "/claims"),
+        claimsRequest,
         requestJson(apiBaseUrl, "/audit-trail")
       ]);
 
