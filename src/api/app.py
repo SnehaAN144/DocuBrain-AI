@@ -146,7 +146,7 @@ def get_claim_by_id(claim_id: str) -> dict:
     settings = load_settings()
     record = get_claim_record_by_id(settings=settings, claim_id=claim_id)
 
-    if isinstance(record, dict) and "error" in record:
+    if "error" in record:
         raise HTTPException(status_code=404, detail=record["error"])
     
     return record
